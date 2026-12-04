@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="color: #333; margin-top: 0;">Document Signing Request</h2>
+<p>Hello {{ recipient_name }},</p>
+<p>You have been requested to review and sign the following document:</p>
+<div style="background: #f8f9fc; border-left: 4px solid #667eea; padding: 16px; margin: 24px 0; border-radius: 4px;">
+<strong>{{ document_title }}</strong><br>
+{% if sender_name %}<span style="color:#666;">Sent by: {{ sender_name }}</span>{% endif %}
+</div>
+<p style="text-align: center; margin: 32px 0;">
+<a href="{{ signing_url }}" class="btn">Review &amp; Sign</a>
+</p>
+{% if expires_at %}<p style="color: #e74c3c; font-size: 14px;">⏰ This link expires on {{ expires_at }}.</p>{% endif %}
+<p style="color: #888; font-size: 13px;">If you did not expect this request, please ignore this email.</p>
+{% endblock %}

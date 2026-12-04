@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 style="color: #27ae60; margin-top: 0;">✅ Document Signed Successfully</h2>
+<p>Hello {{ recipient_name }},</p>
+<p>All signatures have been collected for:</p>
+<div style="background: #e8f5e9; border-left: 4px solid #27ae60; padding: 16px; margin: 24px 0; border-radius: 4px;">
+<strong>{{ document_title }}</strong><br>
+<span style="color:#666;">Completed: {{ completed_at }}</span>
+</div>
+{% if download_url %}
+<p style="text-align: center; margin: 32px 0;">
+<a href="{{ download_url }}" class="btn" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">Download Signed Document</a>
+</p>
+{% endif %}
+{% endblock %}

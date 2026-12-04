@@ -1,0 +1,112 @@
+# =========================================================================
+# Evolex eSign — Docker Compose (Development)
+# =========================================================================
+
+services:
+  # ---- PostgreSQL 16 ----
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: db_evolaxis_esign
+      POSTGRES_USER: vikash
+      POSTGRES_PASSWORD: vikas@123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vikash -d db_evolaxis_esign"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---- Redis 7 ----
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---- FastAPI Application ----
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file: ../.env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: db_evolaxis_esign
+      DB_USER: vikash
+      DB_PASSWORD: vikas@123
+      DATABASE_URL: postgresql+asyncpg://vikash:vikas%40123@postgres:5432/db_evolaxis_esign
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - app_storage:/app/storage
+    restart: unless-stopped
+
+  # ---- Celery Worker ----
+  celery_worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: celery -A app.workers.celery_app worker --loglevel=info -c 4
+    env_file: ../.env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: db_evolaxis_esign
+      DB_USER: vikash
+      DB_PASSWORD: vikas@123
+      DATABASE_URL: postgresql+asyncpg://vikash:vikas%40123@postgres:5432/db_evolaxis_esign
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---- Celery Beat Scheduler ----
+  celery_beat:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: celery -A app.workers.celery_app beat --loglevel=info
+    env_file: ../.env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: db_evolaxis_esign
+      DB_USER: vikash
+      DB_PASSWORD: vikas@123
+      DATABASE_URL: postgresql+asyncpg://vikash:vikas%40123@postgres:5432/db_evolaxis_esign
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  app_storage:

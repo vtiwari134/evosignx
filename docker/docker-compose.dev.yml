@@ -1,0 +1,58 @@
+# =============================================================================
+# Evolex eSign - Docker Compose (Development Overrides)
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # API Server - Development Mode
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+      --reload-dir /app/app
+      --log-level debug
+    volumes:
+      - ../app:/app/app
+      - storage_data:/app/storage
+    environment:
+      - APP_ENV=development
+      - LOG_LEVEL=DEBUG
+      - DEBUG=true
+
+  # ---------------------------------------------------------------------------
+  # Celery Worker - Development Mode
+  # ---------------------------------------------------------------------------
+  worker:
+    volumes:
+      - ../app:/app/app
+    environment:
+      - APP_ENV=development
+      - LOG_LEVEL=DEBUG
+
+  # ---------------------------------------------------------------------------
+  # Celery Beat - Development Mode
+  # ---------------------------------------------------------------------------
+  beat:
+    volumes:
+      - ../app:/app/app
+    environment:
+      - APP_ENV=development
+      - LOG_LEVEL=DEBUG
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL - Development Mode
+  # ---------------------------------------------------------------------------
+  db:
+    ports:
+      - "5432:5432"
+
+volumes:
+  storage_data:
+    driver: local

@@ -1,0 +1,11 @@
+# =============================================================================
+# Evolex eSign - Kubernetes Namespace
+# =============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: evolex-esign
+  labels:
+    app.kubernetes.io/name: evolex-esign
+    app.kubernetes.io/part-of: evolex-esign
+    app.kubernetes.io/managed-by: kubectl

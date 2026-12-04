@@ -1,0 +1,25 @@
+# =============================================================================
+# Evolex eSign - ConfigMap (Non-Sensitive Configuration)
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: evolex-esign-config
+  namespace: evolex-esign
+  labels:
+    app.kubernetes.io/name: evolex-esign
+    app.kubernetes.io/component: config
+data:
+  APP_NAME: "Evolex eSign"
+  APP_ENV: "production"
+  APP_PORT: "8000"
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "db_evolaxis_esign"
+  DB_USER: "vikash"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  CORS_ORIGINS: "https://esign.example.com"
+  WORKERS_COUNT: "4"

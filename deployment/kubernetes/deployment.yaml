@@ -1,0 +1,134 @@
+# Evolex eSign — K8s Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: evolex-esign-api
+  labels:
+    app: evolex-esign
+    component: api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: evolex-esign
+      component: api
+  template:
+    metadata:
+      labels:
+        app: evolex-esign
+        component: api
+    spec:
+      containers:
+        - name: api
+          image: evolex-esign:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: evolex-esign-secrets
+            - configMapRef:
+                name: evolex-esign-config
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health/live
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/ready
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: evolex-esign-api
+spec:
+  selector:
+    app: evolex-esign
+    component: api
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: evolex-esign-worker
+  labels:
+    app: evolex-esign
+    component: worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: evolex-esign
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: evolex-esign
+        component: worker
+    spec:
+      containers:
+        - name: worker
+          image: evolex-esign:latest
+          command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info", "-c", "4"]
+          envFrom:
+            - secretRef:
+                name: evolex-esign-secrets
+            - configMapRef:
+                name: evolex-esign-config
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: evolex-esign-beat
+  labels:
+    app: evolex-esign
+    component: beat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: evolex-esign
+      component: beat
+  template:
+    metadata:
+      labels:
+        app: evolex-esign
+        component: beat
+    spec:
+      containers:
+        - name: beat
+          image: evolex-esign:latest
+          command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=info"]
+          envFrom:
+            - secretRef:
+                name: evolex-esign-secrets
+            - configMapRef:
+                name: evolex-esign-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
